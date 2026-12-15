@@ -328,7 +328,8 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                             elapsedMs = totalElapsed
                         )
                     }
-                    persistCurrentConversation()\n                    if (_uiState.value.autoSpeakEnabled) {
+                    persistCurrentConversation()
+                    if (_uiState.value.autoSpeakEnabled) {
                         speechOutputManager.speak(exchangeId, result.fullText)
                     }
                 } else {

@@ -39,7 +39,10 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -123,6 +126,35 @@ fun SwiftAskScreen(
         }
     }
 
+    if (uiState.showHistory) {
+        AlertDialog(
+            onDismissRequest = viewModel::closeHistory,
+            title = { Text("Conversation history") },
+            text = {
+                if (uiState.savedConversations.isEmpty()) {
+                    Text("Your saved conversations will appear here.")
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        uiState.savedConversations.forEach { conversation ->
+                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Column(
+                                    modifier = Modifier.weight(1f).clickable { viewModel.openConversation(conversation.id) }.padding(vertical = 8.dp)
+                                ) {
+                                    Text(conversation.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text("${conversation.turns.size} messages", style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                TextButton(onClick = { viewModel.deleteConversation(conversation.id) }) { Text("Delete") }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = viewModel::closeHistory) { Text("Close") } },
+            dismissButton = { TextButton(onClick = viewModel::newConversation) { Text("New chat") } }
+        )
+    }
+
     val bgColor = MaterialTheme.colorScheme.background
     val primaryGlow = MaterialTheme.colorScheme.primary
     val secondaryGlow = MaterialTheme.colorScheme.secondary
@@ -162,7 +194,9 @@ fun SwiftAskScreen(
                 hasExchanges = uiState.exchanges.isNotEmpty(),
                 onToggleSpeedMode = viewModel::toggleSpeedMode,
                 onToggleAutoSpeak = viewModel::toggleAutoSpeak,
-                onClearSession = viewModel::clearSession
+                onClearSession = viewModel::clearSession,
+                onOpenHistory = viewModel::openHistory,
+                onNewConversation = viewModel::newConversation
             )
         },
         bottomBar = {
@@ -265,7 +299,9 @@ private fun SwiftAskTopBar(
     hasExchanges: Boolean,
     onToggleSpeedMode: () -> Unit,
     onToggleAutoSpeak: () -> Unit,
-    onClearSession: () -> Unit
+    onClearSession: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onNewConversation: () -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -323,6 +359,12 @@ private fun SwiftAskTopBar(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            IconButton(onClick = onOpenHistory, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Filled.History, contentDescription = "Conversation history")
+            }
+            IconButton(onClick = onNewConversation, modifier = Modifier.size(40.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = "New conversation")
+            }
             val isTurbo = speedMode == SpeedMode.TURBO_3S
             Surface(
                 onClick = onToggleSpeedMode,

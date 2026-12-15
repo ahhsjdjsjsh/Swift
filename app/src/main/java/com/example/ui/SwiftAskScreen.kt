@@ -39,10 +39,18 @@ import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +65,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -94,6 +104,8 @@ fun SwiftAskScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val copiedMessage = stringResource(R.string.copied_snackbar)
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    var settingsOpen by remember { mutableStateOf(false) }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -126,39 +138,51 @@ fun SwiftAskScreen(
         }
     }
 
-    if (uiState.showHistory) {
-        AlertDialog(
-            onDismissRequest = viewModel::closeHistory,
-            title = { Text("Conversation history") },
-            text = {
-                if (uiState.savedConversations.isEmpty()) {
-                    Text("Your saved conversations will appear here.")
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        uiState.savedConversations.forEach { conversation ->
-                            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Column(
-                                    modifier = Modifier.weight(1f).clickable { viewModel.openConversation(conversation.id) }.padding(vertical = 8.dp)
-                                ) {
-                                    Text(conversation.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text("${conversation.turns.size} messages", style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                TextButton(onClick = { viewModel.deleteConversation(conversation.id) }) { Text("Delete") }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = { TextButton(onClick = viewModel::closeHistory) { Text("Close") } },
-            dismissButton = { TextButton(onClick = viewModel::newConversation) { Text("New chat") } }
-        )
-    }
-
     val bgColor = MaterialTheme.colorScheme.background
     val primaryGlow = MaterialTheme.colorScheme.primary
     val secondaryGlow = MaterialTheme.colorScheme.secondary
 
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text("SwiftAsk", style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp))
+                NavigationDrawerItem(
+                    label = { Text("New chat") }, selected = false,
+                    icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                    onClick = { viewModel.newConversation(); scope.launch { drawerState.close() } },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
+                Text("Recent", style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                if (uiState.savedConversations.isEmpty()) {
+                    Text("Your chats will appear here", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                } else {
+                    uiState.savedConversations.forEach { conversation ->
+                        NavigationDrawerItem(
+                            label = { Text(conversation.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            selected = false,
+                            icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                            onClick = { viewModel.openConversation(conversation.id); scope.launch { drawerState.close() } },
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                HorizontalDivider()
+                NavigationDrawerItem(
+                    label = { Text("Settings") }, selected = false,
+                    icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                    onClick = { settingsOpen = true; scope.launch { drawerState.close() } },
+                    modifier = Modifier.padding(12.dp)
+                )
+            }
+        }
+    ) {
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
@@ -195,7 +219,7 @@ fun SwiftAskScreen(
                 onToggleSpeedMode = viewModel::toggleSpeedMode,
                 onToggleAutoSpeak = viewModel::toggleAutoSpeak,
                 onClearSession = viewModel::clearSession,
-                onOpenHistory = viewModel::openHistory,
+                onOpenHistory = { scope.launch { drawerState.open() } },
                 onNewConversation = viewModel::newConversation
             )
         },
@@ -289,6 +313,23 @@ fun SwiftAskScreen(
             }
         }
     }
+    }
+    if (settingsOpen) {
+        AlertDialog(
+            onDismissRequest = { settingsOpen = false },
+            title = { Text("Settings") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text("Response mode: " + uiState.speedMode)
+                    TextButton(onClick = viewModel::toggleSpeedMode) { Text("Change response mode") }
+                    Text("Voice answers: " + if (uiState.autoSpeakEnabled) "On" else "Off")
+                    TextButton(onClick = viewModel::toggleAutoSpeak) { Text("Toggle voice answers") }
+                    Text("Your conversation history is saved on this device.")
+                }
+            },
+            confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Done") } }
+        )
+    }
 }
 
 @Composable
@@ -360,7 +401,7 @@ private fun SwiftAskTopBar(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             IconButton(onClick = onOpenHistory, modifier = Modifier.size(40.dp)) {
-                Icon(Icons.Filled.History, contentDescription = "Conversation history")
+                Icon(Icons.Filled.Menu, contentDescription = "Open navigation menu")
             }
             IconButton(onClick = onNewConversation, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = "New conversation")

@@ -1,0 +1,328 @@
+package com.example.ui
+
+import android.app.Application
+import android.os.SystemClock
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.ai.SpeedMode
+import com.example.ai.SwiftAskAiRepository
+import com.example.data.PreferencesRepository
+import com.example.voice.SpeechOutputManager
+import com.example.voice.VoiceCaptureManager
+import com.example.voice.VoiceState
+import com.google.firebase.ai.type.Content
+import com.google.firebase.ai.type.content
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.util.UUID
+
+private const val TAG = "SwiftAskViewModel"
+
+enum class InputSource {
+    VOICE,
+    TYPED
+}
+
+sealed interface AnswerStatus {
+    data object Thinking : AnswerStatus
+    data object Streaming : AnswerStatus
+    data object Completed : AnswerStatus
+    data class Error(val message: String) : AnswerStatus
+}
+
+data class QaExchange(
+    val id: String = UUID.randomUUID().toString(),
+    val question: String,
+    val inputSource: InputSource,
+    val answerText: String = "",
+    val status: AnswerStatus = AnswerStatus.Thinking,
+    val elapsedMs: Long = 0L,
+    val firstTokenMs: Long? = null,
+    val speedMode: SpeedMode = SpeedMode.TURBO_3S
+)
+
+data class SwiftAskUiState(
+    val exchanges: List<QaExchange> = emptyList(),
+    val draftText: String = "",
+    val speedMode: SpeedMode = SpeedMode.TURBO_3S,
+    val autoSpeakEnabled: Boolean = false,
+    val voiceState: VoiceState = VoiceState.Idle,
+    val speakingItemId: String? = null,
+    val isSpeechAvailable: Boolean = true,
+    val micPermissionDenied: Boolean = false
+) {
+    val isGenerating: Boolean
+        get() = exchanges.any { it.status is AnswerStatus.Thinking || it.status is AnswerStatus.Streaming }
+
+    val averageResponseSeconds: Float?
+        get() {
+            val completed = exchanges.filter { it.status is AnswerStatus.Completed && it.elapsedMs > 0L }
+            if (completed.isEmpty()) return null
+            return completed.map { it.elapsedMs }.average().toFloat() / 1000f
+        }
+}
+
+class SwiftAskViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val aiRepository = SwiftAskAiRepository()
+    private val preferencesRepository = PreferencesRepository(application)
+    private val speechOutputManager = SpeechOutputManager(application)
+    private val voiceCaptureManager = VoiceCaptureManager(application) { transcript ->
+        submitQuestion(question = transcript, source = InputSource.VOICE)
+    }
+
+    private val conversationHistory = mutableListOf<Content>()
+    private var activeGenerationJob: Job? = null
+
+    private val _uiState = MutableStateFlow(
+        SwiftAskUiState(isSpeechAvailable = voiceCaptureManager.isAvailable)
+    )
+    val uiState: StateFlow<SwiftAskUiState> = _uiState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            preferencesRepository.preferencesFlow.collect { prefs ->
+                _uiState.update {
+                    it.copy(
+                        autoSpeakEnabled = prefs.autoSpeakAnswers,
+                        speedMode = prefs.speedMode
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            voiceCaptureManager.voiceState.collect { vState ->
+                _uiState.update { it.copy(voiceState = vState) }
+            }
+        }
+        viewModelScope.launch {
+            speechOutputManager.speakingItemId.collect { speakingId ->
+                _uiState.update { it.copy(speakingItemId = speakingId) }
+            }
+        }
+    }
+
+    fun onDraftTextChanged(text: String) {
+        _uiState.update { it.copy(draftText = text) }
+    }
+
+    fun onMicPermissionResult(granted: Boolean) {
+        _uiState.update { it.copy(micPermissionDenied = !granted) }
+        if (granted) {
+            startVoiceCapture()
+        }
+    }
+
+    fun startVoiceCapture() {
+        speechOutputManager.stop()
+        _uiState.update { it.copy(micPermissionDenied = false) }
+        voiceCaptureManager.startListening()
+    }
+
+    fun stopVoiceAndAsk() {
+        voiceCaptureManager.stopAndSubmit()
+    }
+
+    fun cancelVoiceCapture() {
+        voiceCaptureManager.cancel()
+    }
+
+    fun dismissVoiceError() {
+        voiceCaptureManager.clearError()
+        _uiState.update { it.copy(micPermissionDenied = false) }
+    }
+
+    fun toggleSpeedMode() {
+        val next = when (_uiState.value.speedMode) {
+            SpeedMode.TURBO_3S -> SpeedMode.DEEP
+            SpeedMode.DEEP -> SpeedMode.TURBO_3S
+        }
+        _uiState.update { it.copy(speedMode = next) }
+        viewModelScope.launch {
+            preferencesRepository.setSpeedMode(next)
+        }
+    }
+
+    fun toggleAutoSpeak() {
+        val next = !_uiState.value.autoSpeakEnabled
+        if (!next) {
+            speechOutputManager.stop()
+        }
+        _uiState.update { it.copy(autoSpeakEnabled = next) }
+        viewModelScope.launch {
+            preferencesRepository.setAutoSpeak(next)
+        }
+    }
+
+    fun toggleSpeakExchange(exchange: QaExchange) {
+        if (exchange.answerText.isNotBlank()) {
+            speechOutputManager.toggleSpeak(exchange.id, exchange.answerText)
+        }
+    }
+
+    fun submitTypedQuestion() {
+        val query = _uiState.value.draftText.trim()
+        if (query.isEmpty()) return
+        _uiState.update { it.copy(draftText = "") }
+        submitQuestion(question = query, source = InputSource.TYPED)
+    }
+
+    fun submitQuickPrompt(prompt: String) {
+        submitQuestion(question = prompt, source = InputSource.TYPED)
+    }
+
+    fun retryExchange(exchange: QaExchange) {
+        submitQuestion(question = exchange.question, source = exchange.inputSource)
+    }
+
+    fun clearSession() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        conversationHistory.clear()
+        _uiState.update { it.copy(exchanges = emptyList()) }
+    }
+
+    fun submitQuestion(question: String, source: InputSource) {
+        val cleaned = question.trim()
+        if (cleaned.isEmpty()) return
+
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+
+        val mode = _uiState.value.speedMode
+        val exchangeId = UUID.randomUUID().toString()
+        val newExchange = QaExchange(
+            id = exchangeId,
+            question = cleaned,
+            inputSource = source,
+            status = AnswerStatus.Thinking,
+            speedMode = mode
+        )
+
+        _uiState.update { it.copy(exchanges = it.exchanges + newExchange) }
+
+        val historySnapshot = conversationHistory.toList()
+        val startElapsed = SystemClock.elapsedRealtime()
+
+        activeGenerationJob = viewModelScope.launch {
+            // Live stopwatch ticks smoothly every 50ms until generation finishes
+            val timerJob = launch {
+                while (isActive) {
+                    val elapsed = SystemClock.elapsedRealtime() - startElapsed
+                    updateExchange(exchangeId) { item ->
+                        if (item.status is AnswerStatus.Thinking || item.status is AnswerStatus.Streaming) {
+                            item.copy(elapsedMs = elapsed)
+                        } else {
+                            item
+                        }
+                    }
+                    delay(50L)
+                }
+            }
+
+            try {
+                val result = aiRepository.streamAnswer(
+                    question = cleaned,
+                    history = historySnapshot,
+                    speedMode = mode,
+                    onAttemptReset = {
+                        updateExchange(exchangeId) { item ->
+                            item.copy(answerText = "", status = AnswerStatus.Thinking)
+                        }
+                    },
+                    onFirstToken = {
+                        val ttft = SystemClock.elapsedRealtime() - startElapsed
+                        updateExchange(exchangeId) { item ->
+                            item.copy(firstTokenMs = ttft, status = AnswerStatus.Streaming)
+                        }
+                    },
+                    onChunk = { accumulated ->
+                        val elapsed = SystemClock.elapsedRealtime() - startElapsed
+                        updateExchange(exchangeId) { item ->
+                            item.copy(
+                                answerText = accumulated,
+                                status = AnswerStatus.Streaming,
+                                elapsedMs = elapsed
+                            )
+                        }
+                    }
+                )
+
+                timerJob.cancel()
+                val totalElapsed = SystemClock.elapsedRealtime() - startElapsed
+
+                if (result.fullText.isNotBlank()) {
+                    conversationHistory.add(content("user") { text(cleaned) })
+                    conversationHistory.add(content("model") { text(result.fullText) })
+                    updateExchange(exchangeId) { item ->
+                        item.copy(
+                            answerText = result.fullText,
+                            status = AnswerStatus.Completed,
+                            elapsedMs = totalElapsed
+                        )
+                    }
+                    if (_uiState.value.autoSpeakEnabled) {
+                        speechOutputManager.speak(exchangeId, result.fullText)
+                    }
+                } else {
+                    updateExchange(exchangeId) { item ->
+                        item.copy(
+                            status = AnswerStatus.Error("The AI returned an empty answer. Tap Retry."),
+                            elapsedMs = totalElapsed
+                        )
+                    }
+                }
+            } catch (e: TimeoutCancellationException) {
+                timerJob.cancel()
+                Log.e(TAG, "AI generation timed out", e)
+                updateExchange(exchangeId) { item ->
+                    item.copy(
+                        status = AnswerStatus.Error("Answer timed out. Check your connection and retry."),
+                        elapsedMs = SystemClock.elapsedRealtime() - startElapsed
+                    )
+                }
+            } catch (e: CancellationException) {
+                timerJob.cancel()
+                throw e
+            } catch (e: Exception) {
+                timerJob.cancel()
+                Log.e(TAG, "AI generation failed", e)
+                updateExchange(exchangeId) { item ->
+                    item.copy(
+                        status = AnswerStatus.Error(
+                            e.localizedMessage ?: "Couldn't reach AI right now. Tap Retry."
+                        ),
+                        elapsedMs = SystemClock.elapsedRealtime() - startElapsed
+                    )
+                }
+            }
+        }
+    }
+
+    private fun updateExchange(id: String, transform: (QaExchange) -> QaExchange) {
+        _uiState.update { state ->
+            state.copy(
+                exchanges = state.exchanges.map { item ->
+                    if (item.id == id) transform(item) else item
+                }
+            )
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        activeGenerationJob?.cancel()
+        voiceCaptureManager.release()
+        speechOutputManager.release()
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SwiftAsk",
+  "description": "Instant voice-to-text and typed AI Q&A app designed for 3-second answers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

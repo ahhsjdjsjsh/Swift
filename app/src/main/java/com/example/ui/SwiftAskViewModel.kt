@@ -96,6 +96,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<SwiftAskUiState> = _uiState.asStateFlow()
 
     init {
+        _uiState.update { it.copy(savedConversations = historyRepository.load()) }
         viewModelScope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
                 _uiState.update {

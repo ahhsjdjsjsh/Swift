@@ -8,6 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.ai.SpeedMode
 import com.example.ai.SwiftAskAiRepository
 import com.example.data.PreferencesRepository
+import com.example.data.ConversationHistoryRepository
+import com.example.data.SavedConversation
+import com.example.data.SavedTurn
 import com.example.voice.SpeechOutputManager
 import com.example.voice.VoiceCaptureManager
 import com.example.voice.VoiceState
@@ -58,7 +61,9 @@ data class SwiftAskUiState(
     val voiceState: VoiceState = VoiceState.Idle,
     val speakingItemId: String? = null,
     val isSpeechAvailable: Boolean = true,
-    val micPermissionDenied: Boolean = false
+    val micPermissionDenied: Boolean = false,
+    val savedConversations: List<SavedConversation> = emptyList(),
+    val showHistory: Boolean = false
 ) {
     val isGenerating: Boolean
         get() = exchanges.any { it.status is AnswerStatus.Thinking || it.status is AnswerStatus.Streaming }
@@ -75,6 +80,8 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
 
     private val aiRepository = SwiftAskAiRepository()
     private val preferencesRepository = PreferencesRepository(application)
+    private val historyRepository = ConversationHistoryRepository(application)
+    private var activeConversationId: String = UUID.randomUUID().toString()
     private val speechOutputManager = SpeechOutputManager(application)
     private val voiceCaptureManager = VoiceCaptureManager(application) { transcript ->
         submitQuestion(question = transcript, source = InputSource.VOICE)
@@ -109,6 +116,55 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(speakingItemId = speakingId) }
             }
         }
+    }
+
+    fun openHistory() { _uiState.update { it.copy(showHistory = true) } }
+    fun closeHistory() { _uiState.update { it.copy(showHistory = false) } }
+
+    fun newConversation() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeConversationId = UUID.randomUUID().toString()
+        conversationHistory.clear()
+        _uiState.update { it.copy(exchanges = emptyList(), draftText = "", showHistory = false) }
+    }
+
+    fun openConversation(id: String) {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        val saved = _uiState.value.savedConversations.firstOrNull { it.id == id } ?: return
+        activeConversationId = saved.id
+        conversationHistory.clear()
+        saved.turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = saved.turns.map { turn ->
+            QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+                answerText = turn.answer, status = AnswerStatus.Completed)
+        }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "") }
+    }
+
+    fun deleteConversation(id: String) {
+        val updated = _uiState.value.savedConversations.filterNot { it.id == id }
+        historyRepository.save(updated)
+        _uiState.update { it.copy(savedConversations = updated) }
+        if (activeConversationId == id) newConversation()
+    }
+
+    private fun persistCurrentConversation() {
+        val turns = _uiState.value.exchanges
+            .filter { it.status is AnswerStatus.Completed && it.answerText.isNotBlank() }
+            .map { SavedTurn(it.question, it.answerText) }
+        if (turns.isEmpty()) return
+        val title = turns.first().question.take(48)
+        val record = SavedConversation(activeConversationId, title, System.currentTimeMillis(), turns)
+        val updated = (_uiState.value.savedConversations.filterNot { it.id == activeConversationId } + record)
+            .sortedByDescending { it.updatedAt }.take(100)
+        historyRepository.save(updated)
+        _uiState.update { it.copy(savedConversations = updated) }
     }
 
     fun onDraftTextChanged(text: String) {
@@ -189,7 +245,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         speechOutputManager.stop()
         voiceCaptureManager.cancel()
         conversationHistory.clear()
-        _uiState.update { it.copy(exchanges = emptyList()) }
+        newConversation()
     }
 
     fun submitQuestion(question: String, source: InputSource) {
@@ -271,7 +327,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                             elapsedMs = totalElapsed
                         )
                     }
-                    if (_uiState.value.autoSpeakEnabled) {
+                    persistCurrentConversation()\n                    if (_uiState.value.autoSpeakEnabled) {
                         speechOutputManager.speak(exchangeId, result.fullText)
                     }
                 } else {

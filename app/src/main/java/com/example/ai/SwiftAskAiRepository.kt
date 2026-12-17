@@ -154,16 +154,18 @@ class SwiftAskAiRepository {
             SpeedMode.DEEP -> deepFallbackModel
         }
 
-        val recentHistory = history.takeLast(8)
+        // Keep the complete conversation so details from older turns remain available to Gemini.
+        // The previous 8-message cap caused the assistant to lose context after four exchanges.
+        val conversationContext = history
 
         suspend fun executeOn(model: GenerativeModel): String {
             onAttemptReset()
             val accumulated = StringBuilder()
             var receivedFirst = false
-            val stream = if (recentHistory.isEmpty()) {
+            val stream = if (conversationContext.isEmpty()) {
                 model.generateContentStream(question)
             } else {
-                model.startChat(history = recentHistory).sendMessageStream(question)
+                model.startChat(history = conversationContext).sendMessageStream(question)
             }
             stream.collect { chunk ->
                 val delta = chunk.text

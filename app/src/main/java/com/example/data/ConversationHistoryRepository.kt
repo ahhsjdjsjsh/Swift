@@ -33,6 +33,10 @@ class ConversationHistoryRepository(context: Context) {
 
     fun savePoliceDepartment(turns: List<SavedTurn>) = saveTurns("police_department_turns", turns)
 
+    fun loadHospital(): List<SavedTurn> = loadTurns("hospital_turns")
+
+    fun saveHospital(turns: List<SavedTurn>) = saveTurns("hospital_turns", turns)
+
     private fun loadTurns(key: String): List<SavedTurn> = runCatching {
         val array = JSONArray(prefs.getString(key, "[]"))
         (0 until array.length()).mapNotNull { i ->

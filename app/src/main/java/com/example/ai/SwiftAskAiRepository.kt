@@ -141,6 +141,7 @@ class SwiftAskAiRepository {
         question: String,
         history: List<Content>,
         speedMode: SpeedMode,
+        knowledgeContext: String? = null,
         onAttemptReset: () -> Unit,
         onFirstToken: () -> Unit,
         onChunk: (accumulatedText: String) -> Unit
@@ -162,10 +163,15 @@ class SwiftAskAiRepository {
             onAttemptReset()
             val accumulated = StringBuilder()
             var receivedFirst = false
+            val contextualQuestion = if (knowledgeContext.isNullOrBlank()) question else {
+                "Use the following user-provided reference information as the primary source for this topic. "
+                    + "Answer only from it when relevant; do not invent missing requirements. If the answer is not in the reference, say so.\n\n"
+                    + "REFERENCE INFORMATION:\n" + knowledgeContext + "\n\nUSER QUESTION:\n" + question
+            }
             val stream = if (conversationContext.isEmpty()) {
-                model.generateContentStream(question)
+                model.generateContentStream(contextualQuestion)
             } else {
-                model.startChat(history = conversationContext).sendMessageStream(question)
+                model.startChat(history = conversationContext).sendMessageStream(contextualQuestion)
             }
             stream.collect { chunk ->
                 val delta = chunk.text

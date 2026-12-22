@@ -123,5 +123,4 @@ KNOWLEDGE INSTRUCTIONS
 - Point out ambiguity or conflicting wording rather than inventing an answer. Base/Warehouse numbering skips 1.10 in the supplied text.
 - Do not invent missing rules, punishments, or exceptions.
 """
-"""
 }

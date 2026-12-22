@@ -29,6 +29,24 @@ class ConversationHistoryRepository(context: Context) {
         }.sortedByDescending { it.updatedAt }
     }.getOrDefault(emptyList())
 
+    fun loadPoliceDepartment(): List<SavedTurn> = loadTurns("police_department_turns")
+
+    fun savePoliceDepartment(turns: List<SavedTurn>) = saveTurns("police_department_turns", turns)
+
+    private fun loadTurns(key: String): List<SavedTurn> = runCatching {
+        val array = JSONArray(prefs.getString(key, "[]"))
+        (0 until array.length()).mapNotNull { i ->
+            val turn = array.optJSONObject(i) ?: return@mapNotNull null
+            SavedTurn(turn.optString("question"), turn.optString("answer"))
+        }
+    }.getOrDefault(emptyList())
+
+    private fun saveTurns(key: String, turns: List<SavedTurn>) {
+        val array = JSONArray()
+        turns.forEach { turn -> array.put(JSONObject().put("question", turn.question).put("answer", turn.answer)) }
+        prefs.edit().putString(key, array.toString()).apply()
+    }
+
     fun save(items: List<SavedConversation>) {
         val array = JSONArray()
         items.forEach { conversation ->

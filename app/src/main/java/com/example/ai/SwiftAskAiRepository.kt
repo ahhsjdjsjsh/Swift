@@ -163,10 +163,13 @@ class SwiftAskAiRepository {
             onAttemptReset()
             val accumulated = StringBuilder()
             var receivedFirst = false
-            val contextualQuestion = if (knowledgeContext.isNullOrBlank()) question else {
-                "Use the following user-provided reference information as the primary source for this topic. "
-                    + "Answer only from it when relevant; do not invent missing requirements. If the answer is not in the reference, say so.\n\n"
-                    + "REFERENCE INFORMATION:\n" + knowledgeContext + "\n\nUSER QUESTION:\n" + question
+            val contextualQuestion = if (knowledgeContext.isNullOrBlank()) question else buildString {
+                append("Use the following user-provided reference information as the primary source for this topic. ")
+                append("Answer only from it when relevant; do not invent missing requirements. If the answer is not in the reference, say so.\\n\\n")
+                append("REFERENCE INFORMATION:\\n")
+                append(knowledgeContext)
+                append("\\n\\nUSER QUESTION:\\n")
+                append(question)
             }
             val stream = if (conversationContext.isEmpty()) {
                 model.generateContentStream(contextualQuestion)

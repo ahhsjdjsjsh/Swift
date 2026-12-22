@@ -186,6 +186,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "hospital") }
     }
 
+    fun openNewsNetwork() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "news_network"
+        activeConversationId = "news_network"
+        val turns = historyRepository.loadNewsNetwork()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "news_network") }
+    }
+
     fun deleteConversation(id: String) {
         val updated = _uiState.value.savedConversations.filterNot { it.id == id }
         historyRepository.save(updated)
@@ -204,6 +221,10 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         }
         if (activeTopicId == "hospital") {
             historyRepository.saveHospital(turns)
+            return
+        }
+        if (activeTopicId == "news_network") {
+            historyRepository.saveNewsNetwork(turns)
             return
         }
         val title = turns.first().question.take(48)
@@ -341,6 +362,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                     knowledgeContext = when (activeTopicId) {
                         "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
                         "hospital" -> com.example.data.HospitalKnowledge.content
+                        "news_network" -> com.example.data.NewsNetworkKnowledge.content
                         else -> null
                     },
                     onAttemptReset = {

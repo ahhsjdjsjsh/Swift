@@ -169,6 +169,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "police_department") }
     }
 
+    fun openHospital() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "hospital"
+        activeConversationId = "hospital"
+        val turns = historyRepository.loadHospital()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "hospital") }
+    }
+
     fun deleteConversation(id: String) {
         val updated = _uiState.value.savedConversations.filterNot { it.id == id }
         historyRepository.save(updated)
@@ -183,6 +200,10 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         if (turns.isEmpty()) return
         if (activeTopicId == "police_department") {
             historyRepository.savePoliceDepartment(turns)
+            return
+        }
+        if (activeTopicId == "hospital") {
+            historyRepository.saveHospital(turns)
             return
         }
         val title = turns.first().question.take(48)
@@ -317,7 +338,11 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                     question = cleaned,
                     history = historySnapshot,
                     speedMode = mode,
-                    knowledgeContext = if (activeTopicId == "police_department") (com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent) else null,
+                    knowledgeContext = when (activeTopicId) {
+                        "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\\n\\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
+                        "hospital" -> com.example.data.HospitalKnowledge.content
+                        else -> null
+                    },
                     onAttemptReset = {
                         updateExchange(exchangeId) { item ->
                             item.copy(answerText = "", status = AnswerStatus.Thinking)

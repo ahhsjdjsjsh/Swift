@@ -154,6 +154,12 @@ fun SwiftAskScreen(
                     onClick = { viewModel.newConversation(); scope.launch { drawerState.close() } },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
+                NavigationDrawerItem(
+                    label = { Text("Police Department") }, selected = uiState.activeTopicId == "police_department",
+                    icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                    onClick = { viewModel.openPoliceDepartment(); scope.launch { drawerState.close() } },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 Text("Recent", style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))

@@ -63,7 +63,8 @@ data class SwiftAskUiState(
     val isSpeechAvailable: Boolean = true,
     val micPermissionDenied: Boolean = false,
     val savedConversations: List<SavedConversation> = emptyList(),
-    val showHistory: Boolean = false
+    val showHistory: Boolean = false,
+    val activeTopicId: String? = null
 ) {
     val isGenerating: Boolean
         get() = exchanges.any { it.status is AnswerStatus.Thinking || it.status is AnswerStatus.Streaming }
@@ -82,6 +83,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
     private val preferencesRepository = PreferencesRepository(application)
     private val historyRepository = ConversationHistoryRepository(application)
     private var activeConversationId: String = UUID.randomUUID().toString()
+    private var activeTopicId: String? = null
     private val speechOutputManager = SpeechOutputManager(application)
     private val voiceCaptureManager = VoiceCaptureManager(application) { transcript ->
         submitQuestion(question = transcript, source = InputSource.VOICE)
@@ -127,8 +129,9 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         speechOutputManager.stop()
         voiceCaptureManager.cancel()
         activeConversationId = UUID.randomUUID().toString()
+        activeTopicId = null
         conversationHistory.clear()
-        _uiState.update { it.copy(exchanges = emptyList(), draftText = "", showHistory = false) }
+        _uiState.update { it.copy(exchanges = emptyList(), draftText = "", showHistory = false, activeTopicId = null) }
     }
 
     fun openConversation(id: String) {
@@ -136,6 +139,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         speechOutputManager.stop()
         val saved = _uiState.value.savedConversations.firstOrNull { it.id == id } ?: return
         activeConversationId = saved.id
+        activeTopicId = null
         conversationHistory.clear()
         saved.turns.forEach { turn ->
             conversationHistory.add(content("user") { text(turn.question) })
@@ -145,7 +149,24 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
             QaExchange(question = turn.question, inputSource = InputSource.TYPED,
                 answerText = turn.answer, status = AnswerStatus.Completed)
         }
-        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "") }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = null) }
+    }
+
+    fun openPoliceDepartment() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "police_department"
+        activeConversationId = "police_department"
+        val turns = historyRepository.loadPoliceDepartment()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "police_department") }
     }
 
     fun deleteConversation(id: String) {
@@ -160,6 +181,10 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
             .filter { it.status is AnswerStatus.Completed && it.answerText.isNotBlank() }
             .map { SavedTurn(it.question, it.answerText) }
         if (turns.isEmpty()) return
+        if (activeTopicId == "police_department") {
+            historyRepository.savePoliceDepartment(turns)
+            return
+        }
         val title = turns.first().question.take(48)
         val record = SavedConversation(activeConversationId, title, System.currentTimeMillis(), turns)
         val updated = (_uiState.value.savedConversations.filterNot { it.id == activeConversationId } + record)
@@ -292,6 +317,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                     question = cleaned,
                     history = historySnapshot,
                     speedMode = mode,
+                    knowledgeContext = if (activeTopicId == "police_department") com.example.data.PoliceDepartmentKnowledge.content else null,
                     onAttemptReset = {
                         updateExchange(exchangeId) { item ->
                             item.copy(answerText = "", status = AnswerStatus.Thinking)

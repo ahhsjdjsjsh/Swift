@@ -339,7 +339,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                     history = historySnapshot,
                     speedMode = mode,
                     knowledgeContext = when (activeTopicId) {
-                        "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\\n\\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
+                        "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
                         "hospital" -> com.example.data.HospitalKnowledge.content
                         else -> null
                     },

@@ -317,7 +317,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                     question = cleaned,
                     history = historySnapshot,
                     speedMode = mode,
-                    knowledgeContext = if (activeTopicId == "police_department") com.example.data.PoliceDepartmentKnowledge.content else null,
+                    knowledgeContext = if (activeTopicId == "police_department") (com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent) else null,
                     onAttemptReset = {
                         updateExchange(exchangeId) { item ->
                             item.copy(answerText = "", status = AnswerStatus.Thinking)

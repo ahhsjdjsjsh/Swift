@@ -132,5 +132,37 @@ KNOWLEDGE INSTRUCTIONS
 - Preserve exact times, durations, rank requirements, screenshot counts, and Discord submission instructions.
 - Point out ambiguity or conflicting wording rather than inventing an answer. Base/Warehouse numbering skips 1.10 in the supplied text.
 - Do not invent missing rules, punishments, or exceptions.
+APD BLACKLIST RULES — STATE BLACKLIST AND FACTION BLACKLIST
+This section is part of APD knowledge. Keep it separate from Hospital blacklist rules.
+
+STATE BLACKLIST
+- Intentional Team Kill: file a Red Report; no duration was specified.
+- Massive Team Kill: 14 days.
+- Repeated Team Kill: 21 days.
+- Toxic behavior: 7, 14, or 21 days depending on the situation.
+- Insulting/defaming a State Organization: 14 days.
+- Abusive behavior: 7 to 14 days.
+- Family insult: file a Red Report when abuse is directed at someone's family.
+- Severe abuse: 28 to 56 days.
+- Sexual harassment: 28 to 56 days.
+- Bribery: 7 to 21 days.
+- Leaving senior staff before completing 7 days: 14-day State Blacklist.
+
+FACTION BLACKLIST RULES
+1.1 Spam in faction chat: first offense results in a reprimand; repeated violations can result in up to 5 days.
+1.2 Misbehaving with civilians or colleagues: up to 7 days.
+1.3 Server rule violation: up to 10 days, depending on the rule violated.
+1.4 Criminal activities against department officers: up to 12 days.
+1.5 Stealing from the warehouse: up to 7 days; proper video evidence is required.
+1.6 Using edited screenshots for promotions: up to 14 days.
+1.7 Leaving the faction before completing 7 days of service: up to 5 days. For senior staff, 14 days State Blacklist.
+1.8 Being fired after receiving 3/3 reprimands: up to 7 days.
+
+ANSWERING NOTES
+- Distinguish State Blacklist from Faction Blacklist; do not merge their durations.
+- Where the supplied rule says "Red Report" instead of a duration, say that a Red Report is required and do not invent a number of days.
+- Preserve "up to" and duration ranges exactly; they are maximums/ranges, not guaranteed fixed terms.
+- For 1.7, explain the separate junior/senior consequences exactly as supplied.
+
 """
 }

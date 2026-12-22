@@ -89,6 +89,9 @@ CONVOY CAPTURE
 1.1 Wednesdays at 18:00 or 20:00 server time. 1.2 Participants: PD, SIS, Military Unit, and attacking side of four OCGs. 1.3 State objective: deliver special cargo Point A to Point B. 1.4 OCG objective: intercept cargo. 1.5 State side: 25 participants. 1.6 OCG side: 20 participants. 1.7 Military Unit participation mandatory to escort military KAMAZ trucks; leader ignoring event receives written reprimand. 1.8 Military Unit/Govs determine cargo transport timing. 1.9 Route unpredictable; deliver to designated point. 1.10 OCG may attack 3 minutes after start; one minute after convoy begins OCG may send one-person scout vehicle, which must not approach closely, interfere, block, or attack alone. 1.11 OCG overtakes convoy and sets barricade; convoy may use vehicles as cover. 1.11.1 OCG may position vehicles in advance if route anticipated. Shooting from vehicles prohibited for both sides.
 STATE RULES: 3.1 Ramming OCG barricades prohibited — Jail 60 minutes. 3.2 All weapons except sniper rifles allowed — Jail 60 minutes (as supplied). 3.3 Body armor allowed. 3.4 Handcuffs during firefight prohibited — Warn. 3.5 Health recovery items during combat prohibited — Jail 60 minutes. 3.6 Healing allowed in cover (trees, buildings, vehicles). 3.7 Pushing before 2 minutes have elapsed after gunfire begins at barricades prohibited — Jail 60 minutes.
 
+RP PROCESS OF PD
+- The supplied text contained this heading, but the only sentence immediately following it was about subordination. That sentence has been moved into the Subordination Lecture section below. No separate RP-process steps were provided yet.
+
 LECTURES
 
 UNIFORM LECTURE

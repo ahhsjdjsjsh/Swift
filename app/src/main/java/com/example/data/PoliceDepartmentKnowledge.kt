@@ -58,6 +58,7 @@ ANSWERING INSTRUCTIONS
 - Include durations, event counts, screenshot/report counts, and approval requirements when applicable.
 - Do not invent missing rules, requirements, punishments, or exceptions. If the supplied material does not say, clearly say it is not specified in the provided Police Department information.
 - If the user asks about a different Police Department topic not covered here, explain that more information is needed.
+"""
 
     const val additionalContent = """
 JUNIOR STAFF (RANKS 1–7)
@@ -89,18 +90,24 @@ CONVOY CAPTURE
 STATE RULES: 3.1 Ramming OCG barricades prohibited — Jail 60 minutes. 3.2 All weapons except sniper rifles allowed — Jail 60 minutes (as supplied). 3.3 Body armor allowed. 3.4 Handcuffs during firefight prohibited — Warn. 3.5 Health recovery items during combat prohibited — Jail 60 minutes. 3.6 Healing allowed in cover (trees, buildings, vehicles). 3.7 Pushing before 2 minutes have elapsed after gunfire begins at barricades prohibited — Jail 60 minutes.
 
 LECTURES
+
+UNIFORM LECTURE
 Uniform: special clothing creating uniform appearance, assigned for duration of service; replace if damaged or incorrect size; keep neat and tidy.
+
+EMPLOYEE RESPONSIBILITIES LECTURE
 Employee Responsibilities: obey Senior Staff, follow subordination and organization charter, perform rank-specific duties on official portal; failure may result in punishment/dismissal.
-Subordination: address seniors formally using "you"; do not swear at or insult them; do not disobey an adequate order; do not argue with colleagues or seniors. Violation may lead to reprimand or dismissal.
+
+SUBORDINATION LECTURE
+Subordination: address seniors formally using "you"; do not swear at or insult them; do not disobey an adequate order; do not argue with colleagues or seniors. Violation may lead to reprimand or dismissal. For violating subordination, an officer can receive a reprimand or dismissal.
 
 BASIC ARZAMAS PD RULES
 1 Close all APD room doors. 2 Do not spam or beg for promotion; seniors check and promote. 3 Come on/off duty between server time 09:00 and 22:00. 4 No other languages in RP while on duty. 5 RP during arrests/fines and take screenshots/proof for arrest. 6 Do not patrol alone; take at least one officer. 7 Respect seniors and do not interrupt. 8 Attend lectures, trainings, events. 9 Do not play with cuff/arrest power. 10 Do not go to or request warehouse items unnecessarily. 11 No accessories on duty. 12 Do not enter casino or car market on duty. 13 Uploaded reports (promotion/arrest/other) must not be edited; edited reports are rejected.
 
-TASER / STUN GUN
-Requirements: minimum rank 3; learn Taser rules; attend special Sunday conference-room meeting at 11:00 server time. Attendees receive 75 ammo for one week and another 75 next Sunday. Missing meeting means no Taser.
+TASER / STUN GUN — OFFICER ANNOUNCEMENT
+Hello, respected officers of Arzamas Police Department.\n\nRequirements: minimum rank 3; learn Taser rules; attend special Sunday conference-room meeting at 11:00 server time. Attendees receive 75 ammo for one week and another 75 next Sunday. Missing meeting means no Taser.
 Rules: 1 Never use off duty — Demorgan up to 60 minutes. 2 Never play with it — Dismissal. 3 Never use without proof — Reprimand. 4 May use in GZ with valid proof. 5 Never use to kill without RP reason — Dismissal + Blacklist. 6 Never use on players in vehicles — Administrator Warn. Ammo note: use/split in 5–5 amounts as stated; officer manages ammo for the week.
 
-WALKIE-TALKIE / PATROL REPORT FORMAT
+WALKIE-TALKIE MANUAL — PATROL AND POST REPORT FORMAT
 Patrol start: "[Your rank, Nickname] and [Partner rank, Partner nickname] began a patrol in the city of (City name)." Continue: "...continue patrol in (City name)." End: "...finished patrol in (City name)." For timed patrol include [0/30] or required elapsed/total time.
 Post start: "[Your rank, Nickname] and [Partner rank, Partner nickname] started patrol at (Post location)." Continue: "...continue the post at (Post location)." End: "...ended the post at (Post location)."
 
@@ -108,7 +115,7 @@ FACTION DRESS CODE
 Male: ranks 1–5 (Junior Sergeant to Lieutenant) ID 265; ranks 6–8 (Captain to Lieutenant Colonel) ID 266; ranks 9–10 (Colonel to General) ID 267.
 Female: ranks 1–2 (Junior Sergeant to Sergeant) ID 169; ranks 3–4 (Sergeant Major to Junior Lieutenant) ID 2688; rank 5 (Lieutenant) ID 2684; ranks 6–8 (Captain to Lieutenant Colonel) ID 2686; ranks 9–10 (Colonel to General) ID 190.
 
-APD RULES
+OFFICIAL APD RULES (SUPPLIED EXCERPT)
 1.1 Rules mandatory for all staff from Junior Sergeant to General. 1.2 Rules manage PD staff. 1.3 Breaking rules prohibited — Warning, Suspension, Demotion, or Blacklist. 1.4 Exploiting rule weaknesses prohibited — Dismissal + Blacklist.
 2.1 PD staff must help people in Nizhny Novgorod region — Dismissal. 2.2 Obey higher-ranking officer — Warning (dismissal for serious violation). 2.3 From Sergeant rank, know Law, Code of Administrative Offenses, Criminal Code, and Rules — Warning for Junior Sergeant through Senior Sergeant; Suspension for Junior Lieutenant through General. 2.4 Obey FSB staff, Military Command, MZ leaders, PD officers, and Regional Parliament of Nizhny Novgorod. 2.5 Obey regional law.
 3.1 No alcohol at work — Warning. 3.2 Do not insult citizens — Warning. 3.3 No contact/cooperation with criminal groups — Dismissal + Blacklist. 3.4 Do not ignore citizen requests — Warning. 3.5 Do not break regional law — Warning (dismissal for serious violations). 3.6 Do not skip work — Warning (dismissal for serious violations). 3.7 No banned substances — Dismissal + Blacklist + Arrest. 3.8 Do not shoot, insult, or humiliate PD employees, government staff, or civilians. 3.8.1 Insulting/humiliating in non-RP chat also forbidden — Warning or Dismissal. 3.9 No personal cars except registered vehicles or special units — Warning. 3.10 No accessories except glasses/cases — Warning.

@@ -254,6 +254,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "military_unit") }
     }
 
+    fun openAdmin() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "admin"
+        activeConversationId = "admin"
+        val turns = historyRepository.loadAdmin()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "admin") }
+    }
+
     fun deleteConversation(id: String) {
         val updated = _uiState.value.savedConversations.filterNot { it.id == id }
         historyRepository.save(updated)
@@ -284,6 +301,10 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         }
         if (activeTopicId == "government") {
             historyRepository.saveGovernment(turns)
+            return
+        }
+        if (activeTopicId == "admin") {
+            historyRepository.saveAdmin(turns)
             return
         }
         val title = turns.first().question.take(48)
@@ -425,6 +446,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                         "government" -> com.example.data.GovernmentKnowledge.content
                         "sis" -> com.example.data.SISKnowledge.content
                         "military_unit" -> com.example.data.MilitaryUnitKnowledge.content
+                        "admin" -> com.example.data.AdminKnowledge.content
                         else -> null
                     },
                     onAttemptReset = {

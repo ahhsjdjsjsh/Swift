@@ -203,6 +203,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "news_network") }
     }
 
+    fun openGovernment() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "government"
+        activeConversationId = "government"
+        val turns = historyRepository.loadGovernment()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "government") }
+    }
+
     fun deleteConversation(id: String) {
         val updated = _uiState.value.savedConversations.filterNot { it.id == id }
         historyRepository.save(updated)
@@ -225,6 +242,10 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         }
         if (activeTopicId == "news_network") {
             historyRepository.saveNewsNetwork(turns)
+            return
+        }
+        if (activeTopicId == "government") {
+            historyRepository.saveGovernment(turns)
             return
         }
         val title = turns.first().question.take(48)
@@ -363,6 +384,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                         "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
                         "hospital" -> com.example.data.HospitalKnowledge.content
                         "news_network" -> com.example.data.NewsNetworkKnowledge.content
+                        "government" -> com.example.data.GovernmentKnowledge.content
                         else -> null
                     },
                     onAttemptReset = {

@@ -220,6 +220,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "government") }
     }
 
+    fun openSIS() {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        voiceCaptureManager.cancel()
+        activeTopicId = "sis"
+        activeConversationId = "sis"
+        val turns = historyRepository.loadSIS()
+        conversationHistory.clear()
+        turns.forEach { turn ->
+            conversationHistory.add(content("user") { text(turn.question) })
+            conversationHistory.add(content("model") { text(turn.answer) })
+        }
+        val restored = turns.map { turn -> QaExchange(question = turn.question, inputSource = InputSource.TYPED,
+            answerText = turn.answer, status = AnswerStatus.Completed) }
+        _uiState.update { it.copy(exchanges = restored, showHistory = false, draftText = "", activeTopicId = "sis") }
+    }
+
     fun deleteConversation(id: String) {
         val updated = _uiState.value.savedConversations.filterNot { it.id == id }
         historyRepository.save(updated)
@@ -384,7 +401,7 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
                         "police_department" -> com.example.data.PoliceDepartmentKnowledge.content + "\n\n" + com.example.data.PoliceDepartmentKnowledge.additionalContent
                         "hospital" -> com.example.data.HospitalKnowledge.content
                         "news_network" -> com.example.data.NewsNetworkKnowledge.content
-                        "government" -> com.example.data.GovernmentKnowledge.content
+                        "government" -> com.example.data.GovernmentKnowledge.content\n                        "sis" -> com.example.data.SISKnowledge.content
                         else -> null
                     },
                     onAttemptReset = {

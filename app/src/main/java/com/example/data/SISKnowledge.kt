@@ -69,5 +69,116 @@ ISSUE BOLO REFERENCE
 The user supplied a Google Docs link intended to explain BOLO types/meanings:
 https://docs.google.com/document/d/1e1fbYns6lym23BD35XBqupqMlQ_V1KjUx07OajSPjBo/edit?usp=drivesdk
 The document content could not be accessed during setup. Do not guess what each BOLO means. Tell the user this reference is not yet included and request an accessible export/upload or public access when they ask BOLO-specific questions.
+
+SIS ROLEPLAY (RP) PROCESSES
+Use the exact Event/Action sequence below. The listed trigger lines are the points at which the corresponding in-game action is considered completed.
+
+1. Search a suspect
+- Event: Gloves in the bag.
+- Action: Quickly took the gloves out.
+- Event: Gloves in hand.
+- Action: Put on the gloves and performed a search of the person in front of them.
+- Search is performed after the final action: “put on the gloves and performed a search of the person in front of them.”
+
+2. Joining the organization / handing over a uniform
+- Event: Uniform in the case.
+- Action: Opened the case and took out the uniform.
+- Event: Uniform in hand.
+- Action: Handed the uniform to the person in front of them.
+
+3. Convoy (Escort)
+- Action: Twisted the violator’s arms and led them away.
+
+4. Remove Convoy (Unescort)
+- Action: Loosened the grip on the violator’s arms and stopped leading them.
+
+5. Issuing a Wanted Notice (Issue BOLO)
+- Event: Mini-KPK on the belt.
+- Action: Took Mini-KPK and searched for the criminal in the Ministry of Internal Affairs database.
+- Event: Criminal found.
+- Event: Mini-KPK in hand.
+- Action: Hung the Mini-KPK on the belt.
+- Event: Mini-KPK secured on the belt.
+- BOLO is issued after the line/event: “Criminal found.”
+
+6. Removing the Wanted Notice (Remove BOLO)
+- Event: Mini-KPK on the belt.
+- Action: Took the Mini-KPK off the belt and updated the criminal’s data.
+- Event: Process…
+- Event: Criminal data updated.
+- Action: Turned off the Mini-KPK and put it back on the belt.
+- Event: Mini-KPK on the officer’s belt.
+- BOLO removal/update process is completed at: “Process…”
+
+7. Arrest
+- Event: Key to the detention cell in the pocket.
+- Action: Took the keys to the detention cell out of the pocket.
+- Event: Key in hand.
+- Action: Opened the door and pushed the violator into the cell.
+- Event: Criminal in the cell.
+- Action: Closed the cell and put the keys to the detention cell back in the pocket.
+- Arrest is completed / criminal is jailed after the line: “opened the door and pushed the violator into the cell.”
+
+ALPHA GROUP, VYMPEL GROUP AND SIS SPECIAL UNITS
+Alpha Group:
+- Specializes in operations in urban environments.
+- Tasks: capture criminals and rescue hostages; control building assaults; combat terrorist threats within the state.
+
+Vympel Group:
+- Handles complex operations outside the city and in hard-to-reach areas.
+- Tasks: destroy enemy bases and strategic objects; conduct covert field operations; capture key points and eliminate dangerous criminal-group leaders.
+
+SIS Special Units:
+- DEA (Drugs Enforcement Agency): handles drug-related issues, including drug transportation and storage. DEA mostly goes on Code 2. Recruitment requirement: Rank 4+.
+- HIA (Hidden Intelligence Agency): handles spy missions involving organizations and citizens. Recruitment requirement: Rank 4+.
+- CTSS (Counter Terrorism Security Service): handles kidnapping cases and terrorist attacks against the State. Recruitment requirement: Rank 3+.
+
+SIS PROMOTION TASKS
+Rank 1 — SIS Agent → Rank 2 — Vympel Group Officer:
+1. Pass the Charter Exam.
+2. Guard the barrier for 30 minutes, reporting every 10 minutes.
+3. Attend one daily event.
+4. Pass the roleplay test from Senior Staff.
+
+Rank 2 — Vympel Group Officer → Rank 3 — Alpha Group Officer:
+1. Attend 2 lectures and 2 training sessions.
+2. Capture 1 offender (detain them in jail).
+3. Participate in 2 war events (AUT/MWT).
+4. Pass the RP test from Senior Staff.
+
+Rank 3 — Alpha Group Officer → Rank 4 — Operative Officer:
+1. Capture 3 offenders (detain them in jail).
+2. Attend 3 lectures and 3 training sessions.
+3. Participate in 1 joint training session with another organization.
+4. Participate in 3 war events (AUT/MWT).
+
+Rank 4 — Operative Officer → Rank 5 — Deputy Commander of Vympel Group:
+1. Capture 4 offenders (detain them in jail).
+2. Conduct a 30-minute patrol in Yuzhny, with radio reports every 10 minutes.
+3. Conduct a 30-minute patrol in Arzamas, with radio reports every 10 minutes.
+4. Participate in 3 war events (AUT/MWT).
+
+Rank 5 — Deputy Commander of Vympel Group → Rank 6 — Deputy Commander of Alpha Group:
+1. Capture 4 offenders (detain them in jail).
+2. Attend 3 lectures and 3 training sessions.
+3. Lead a group interrogation; with the group, capture 3 criminal offenders.
+4. Participate in 3 war events (AUT/MWT).
+
+Rank 6 — Deputy Commander of Alpha Group → Rank 7 — Commander of Vympel Group:
+1. Capture 5 drug dealers (detain them in jail).
+2. Attend 3 joint training sessions.
+3. Participate in 4 war events (AUT/MWT).
+4. Participate in 1 spy mission with Senior Staff.
+5. Take 3 Charter Exams and 3 RP tests.
+6. Attend 4 lectures and 4 training sessions.
+
+Rank 7 → Rank 8:
+- Pass a special Discord interview and receive approval from the faction curators.
+
+Rank 8 → Rank 9:
+- Pass a special Discord interview and receive approval from the faction curators.
+
+Do not invent Rank 9 → Rank 10 promotion requirements; none were supplied.
+
 """
 }

@@ -106,6 +106,9 @@ fun SwiftAskScreen(
     val copiedMessage = stringResource(R.string.copied_snackbar)
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     var settingsOpen by remember { mutableStateOf(false) }
+    var exchangeToDelete by remember { mutableStateOf<String?>(null) }
+    var conversationToDelete by remember { mutableStateOf<String?>(null) }
+    var confirmDeleteActive by remember { mutableStateOf(false) }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -205,13 +208,21 @@ fun SwiftAskScreen(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 } else {
                     uiState.savedConversations.forEach { conversation ->
-                        NavigationDrawerItem(
-                            label = { Text(conversation.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            selected = false,
-                            icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
-                            onClick = { viewModel.openConversation(conversation.id); scope.launch { drawerState.close() } },
-                            modifier = Modifier.padding(horizontal = 12.dp)
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            NavigationDrawerItem(
+                                label = { Text(conversation.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                selected = false,
+                                icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                                onClick = { viewModel.openConversation(conversation.id); scope.launch { drawerState.close() } },
+                                modifier = Modifier.weight(1f).padding(start = 12.dp)
+                            )
+                            IconButton(onClick = { conversationToDelete = conversation.id }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Delete conversation")
+                            }
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.weight(1f))
@@ -260,7 +271,7 @@ fun SwiftAskScreen(
                 hasExchanges = uiState.exchanges.isNotEmpty(),
                 onToggleSpeedMode = viewModel::toggleSpeedMode,
                 onToggleAutoSpeak = viewModel::toggleAutoSpeak,
-                onClearSession = viewModel::clearSession,
+                onClearSession = { confirmDeleteActive = true },
                 onOpenHistory = { scope.launch { drawerState.open() } },
                 onNewConversation = viewModel::newConversation
             )
@@ -347,7 +358,8 @@ fun SwiftAskScreen(
                                         snackbarHostState.showSnackbar(copiedMessage)
                                     }
                                 },
-                                onRetry = { viewModel.retryExchange(exchange) }
+                                onRetry = { viewModel.retryExchange(exchange) },
+                                onDelete = { exchangeToDelete = exchange.id }
                             )
                         }
                     }
@@ -355,6 +367,45 @@ fun SwiftAskScreen(
             }
         }
     }
+    }
+    if (exchangeToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { exchangeToDelete = null },
+            title = { Text("Delete message?") },
+            text = { Text("This will delete your question and the AI reply paired with it. The deleted messages will also be removed from this conversation's saved AI context.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    exchangeToDelete?.let(viewModel::deleteExchange)
+                    exchangeToDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { exchangeToDelete = null }) { Text("Cancel") } }
+        )
+    }
+    if (conversationToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { conversationToDelete = null },
+            title = { Text("Delete conversation?") },
+            text = { Text("This conversation and all its messages will be permanently deleted from this device.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    conversationToDelete?.let(viewModel::deleteConversation)
+                    conversationToDelete = null
+                }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { conversationToDelete = null }) { Text("Cancel") } }
+        )
+    }
+    if (confirmDeleteActive) {
+        AlertDialog(
+            onDismissRequest = { confirmDeleteActive = false },
+            title = { Text("Delete conversation?") },
+            text = { Text("All messages in the current conversation will be deleted.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearSession(); confirmDeleteActive = false }) { Text("Delete") }
+            },
+            dismissButton = { TextButton(onClick = { confirmDeleteActive = false }) { Text("Cancel") } }
+        )
     }
     if (settingsOpen) {
         AlertDialog(

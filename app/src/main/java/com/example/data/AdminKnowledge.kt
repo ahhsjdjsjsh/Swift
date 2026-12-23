@@ -334,6 +334,78 @@ FE 1.22: Killing/damaging other families before event officially begins prohibit
 FE 1.23: Body armor during event prohibited. SPAWN reset.
 FE 1.24: Arriving when family suspended from event participation prohibited. SPAWN reset; repeated violations: DEMORGAN up to 30 minutes. Family may be suspended 3–14 days for repeated rule violations.
 
+
+ADDITIONAL OFFICIAL RULEBOOK TEXT — USER-SUPPLIED UPDATE
+This additional text was supplied later and must also be used when answering Admin-topic questions. Preserve the section numbering exactly as shown here. If this update differs from an earlier entry, explain the difference and identify which supplied section the answer comes from; do not silently merge conflicting punishments.
+
+I. GENERAL REGULATIONS OF THE PROJECT
+I.1: Creating a GRAND MOBILE account means unconditionally accepting the server rules and agreeing to follow them at all times; players must stay updated. Ignorance, misunderstanding, or not receiving a notification is no excuse. Rules apply equally regardless of status/rank. Special regulations may apply to media personalities at administration discretion. No specific punishment stated.
+I.2: Impersonating administrators, developers, or management through fake nicknames, messages, or accounts is prohibited. Violation: character BAN 3–7 days. Severe: BAN 31 days to permanent. Deception for personal gain is severe.
+I.3: Exploiting loopholes or missing wording to bypass rules, where fair-play principles are clearly violated, is prohibited. Character BAN 3–31 days.
+I.4: Players are responsible for account and property security. Administration does not restore lost, stolen, or transferred items, including fraud. No punishment stated.
+I.5: Management may assign situation-based punishments beyond standard rules. Repeated/mass violations may increase punishment up to permanent BAN; final decision by project curator or higher. No fixed punishment stated.
+I.6: Nicknames mimicking existing players/admins/media partners or containing insults/profanity are prohibited. Verbal warning; severe: BAN up to 31 days.
+I.7: Account deletion is irreversible; data, characters, and property cannot be restored, including accidental deletion or hacking. No punishment stated.
+I.8: Repeated/intentional violations and aggravating circumstances (repeat violations, abuse of mechanics, ignoring admin warnings) may multiply punishment. Final decision by project curator or higher. Punishment may be increased several times from base penalty.
+
+II. COMMUNICATION AND CHAT RULES
+II.1: Direct or veiled insults toward players or their family members prohibited. Insulting a player: MUTE 15–30 minutes. Mentioning relatives: MUTE 90–180 minutes. Insulting relatives: character BAN 3–10 days.
+II.2: Flooding, excessive Caps Lock (except permitted abbreviations/names), and overuse of punctuation/symbols prohibited in all chats. The supplied text also places “Suicide or self-harm” beneath this point. Violation listed: MUTE 20 minutes. The relationship of that bullet to II.2 is unclear in the supplied formatting; do not infer a separate punishment.
+II.3: Advertising third-party sites, social media, or other projects prohibited. MUTE 60–120 minutes; severe: permanent BAN.
+II.4: Racism, xenophobia, religious insults, real-world political discussions, and support for Nazi/fascist symbolism prohibited. MUTE 60–180 minutes or BAN 1–31 days.
+II.5: Disturbing voice chat with music, screaming, or high-sensitivity microphone noise prohibited. MUTE up to 60 minutes.
+II.6: Carrying IC/OOC conflicts across contexts, threatening players, or using personal information to intimidate, humiliate, dox, pressure, or manipulate prohibited. BAN 7 days to permanent.
+
+III. INTERACTION WITH ADMINISTRATION
+III.1: Misusing report system (off-topic reports, spamming for money/teleports) prohibited. Verbal warning / Report MUTE up to 30 minutes.
+III.2: Rudeness, slander, or lying to administration prohibited. MUTE 30–60 minutes; severe: BAN 3–31 days.
+III.3: Interfering with admin duties by distracting or spamming prohibited. Verbal warning; severe: DEMORGAN up to 60 minutes.
+III.4: Publicly arguing with or trolling admins prohibited. Complaints must be filed through proper channels within 2 days of incident. MUTE 60 minutes or BAN 1–5 days.
+III.5: Disclosing/sharing internal information, documents, or materials related to administration work prohibited. Character BAN 7–31 days.
+III.6: Administration may punish violations committed on any official game platform/resource. No fixed punishment stated.
+
+IV. ACCOUNT AND PROPERTY RULES
+IV.1: Currency manipulation, fraud, and account selling/trading prohibited. Selling items at prices 50% away from market value is considered manipulation. BAN 3–7 days; severe: character BAN 31 days to permanent.
+IV.2: Extorting in-game assets through threats prohibited. Family/faction conflicts must remain within RP limits and not make the game unplayable. BAN 7–31 days.
+IV.3: A player may own only one business per server, regardless of number of characters. Verbal warning; severe: character BAN up to 31 days.
+IV.3.1: Selling a business to friends/spouses for less than 50% of its price to “hold” it prohibited. Character BAN up to 31 days for all participants.
+IV.4: Real Money Trading (RMT), buying/selling items or currency for real money, prohibited. BAN 31 days with asset wipe; severe: permanent BAN.
+IV.5: One-way transfers/gifts limited to $30,000,000 per day. Transaction reversal; severe: BAN 31 days.
+IV.6: Transfers between a player's own characters prohibited, including through middlemen. Transaction reversal; severe: character BAN up to 31 days for all participants plus wipe of transferred assets.
+IV.7: Any property/currency transfer between servers prohibited, including sale, purchase, trade, or gift. Character BAN up to 31 days for all participants plus wipe of transferred assets.
+IV.8: Intentionally violating rules through alternate characters/accounts, including bypassing punishments or prohibited schemes, prohibited. Punishment also applies to main character; severe: character BAN 31 days to permanent.
+
+V. GAMEPLAY RULES
+V.1: Abusing Action/Event mechanics to force outcomes or pressure other players prohibited. MUTE 20 minutes.
+V.1.1: Role-playing only in one's own favor without allowing failure prohibited. DEMORGAN up to 20 minutes.
+V.2: Using, storing, or distributing third-party software that gives an in-game advantage prohibited. Includes cheats, autoclickers, macros, bots, scripts, client/gameplay modifications, enlarged buttons/click areas or interaction/character/vehicle/weapon control tools, and exploiting bugs/technical vulnerabilities. Bug abuse: WARN / 3-day BAN. Autoclickers: BAN 3–7 days. Software/cheats: BAN 7–31 days. Mods: BAN up to 7 days.
+V.3: RP situations must be completed; leaving game, going AFK, or hiding in water to avoid consequences prohibited. DEMORGAN up to 60 minutes.
+V.4: Killing/damaging residents or guests at home entrance/territory prohibited. DEMORGAN up to 120 minutes.
+V.4.1: If a guest is aggressive or refuses to leave, residents may use force. DEMORGAN up to 120 minutes.
+V.4.2: A guest who refuses to leave after being told loses the right to return fire if resident uses force. DEMORGAN up to 120 minutes.
+V.5: Stream-sniping or interfering with media partner recordings prohibited. DEMORGAN up to 60 minutes; severe: BAN up to 3 days.
+V.6: RP actions humiliating human dignity or involving sexual harassment prohibited. DEMORGAN + MUTE; severe: BAN 7 days.
+V.7: Offensive, discriminatory, or forbidden license-plate expressions (including insults toward relatives, administration, players, nations, or religions) prohibited. Character BAN up to 31 days. Ban may be lifted early after changing plate to compliant text.
+V.8: Profane/offensive/plagiarized family names (copying existing families), or humiliating references to relatives/administration/players/nations/religions prohibited. Character BAN up to 31 days. Ban may be lifted early after changing family name to compliant text.
+V.9: Intentionally disrupting server events or preventing others completing tasks prohibited. WARN.
+
+RP TERMS AND MEANINGS — ADDITIONAL USER-SUPPLIED TEXT
+RolePlay (RP): playing a role; each player acts as a character.
+In Character (IC): information related to RP, spoken/used on behalf of in-game character.
+Out Of Character (OOC): information unrelated to RP, spoken/used on behalf of player.
+MetaGaming (MG): using OOC information in IC, including voice chat, that the character could not know through in-game means. MUTE up to 15 minutes.
+Non Role-Play (NonRP): actions contrary to realistic behavior/RP mode. DEMORGAN up to 30 minutes.
+PowerGaming (PG): acting as a superhero or exaggerating character abilities, e.g. fighting 1 against 3+ or attacking an armed person bare-handed. DEMORGAN up to 30 minutes.
+DeathMatch (DM): killing/attempting to kill without substantial RP reason. DEMORGAN 30–60 minutes.
+Massive DeathMatch (Mass DM): mass killing/attempted killing without substantial RP reason. WARN.
+Massive DeathMatch GreenZone (Mass DM GZ): mass killing/attempted killing in Green Zone. DEMORGAN up to 90 minutes + WARN; recidivism: character BAN up to 3 days.
+Drive By (DB): killing/attempting to kill while driving, or intentionally ramming another vehicle without substantial IC reason. DEMORGAN up to 30 minutes.
+Spawn Kill (SK): killing/attempting to kill at a character spawn point. DEMORGAN 60–120 minutes.
+Massive Spawn Kill (Mass SK): mass killing/attempted killing at spawn. WARN; recidivism: character BAN up to 3 days.
+Revenge Kill (RK): revenge killing immediately after being killed, or returning to death location within 20 minutes regardless of character. DEMORGAN up to 30 minutes. Returning to death location using an alternative character is also prohibited.
+Team Kill (TK): killing/attempting to kill players in same organization/family. DEMORGAN up to 30 minutes; if in an organization: WARN.
+
+
 SOURCE COVERAGE NOTE
 The supplied material is a selection of the official rulebook sections pasted by the user. The heading says 282 rule points, but this reference includes only the individual rule entries actually supplied in the message. If a requested rule point is absent here, say it was not included in the supplied Admin reference rather than guessing.
 """

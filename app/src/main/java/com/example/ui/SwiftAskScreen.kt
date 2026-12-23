@@ -178,6 +178,12 @@ fun SwiftAskScreen(
                     onClick = { viewModel.openGovernment(); scope.launch { drawerState.close() } },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
+                NavigationDrawerItem(
+                    label = { Text("SIS") }, selected = uiState.activeTopicId == "sis",
+                    icon = { Icon(Icons.Filled.Chat, contentDescription = null) },
+                    onClick = { viewModel.openSIS(); scope.launch { drawerState.close() } },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
                 HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp))
                 Text("Recent", style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))

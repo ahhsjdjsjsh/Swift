@@ -65,10 +65,65 @@ SIS DUTY TIMINGS
 Monday–Saturday: 09:00–22:00 server time; break 13:00–14:00.
 Sunday: 09:00–21:00 server time; break 13:00–14:00.
 
-ISSUE BOLO REFERENCE
-The user supplied a Google Docs link intended to explain BOLO types/meanings:
-https://docs.google.com/document/d/1e1fbYns6lym23BD35XBqupqMlQ_V1KjUx07OajSPjBo/edit?usp=drivesdk
-The document content could not be accessed during setup. Do not guess what each BOLO means. Tell the user this reference is not yet included and request an accessible export/upload or public access when they ask BOLO-specific questions.
+SIS FIELD OPERATOR MANUAL — WANTED LEVEL & BOLO GUIDE
+Every BOLO must be supported by clear, solid evidence (video preferred, or screenshots) showing the suspect's identity and the offence. Never issue a BOLO based on vague suspicion, personal grudges, or an attitude that does not amount to a listed offence. Record video evidence and ensure the BOLO matches the evidence.
+
+1. ASSAULT
+- Assault on a Civilian — 2 stars. Unprovoked physical attacks (fistfights or attacks from inside a vehicle) against citizens. Proof: clear video showing the suspect striking the victim without prior physical provocation, including the attack animation and health-bar damage.
+- Assault on a Government Official — 4 stars. Physical attack against an on-duty police, SIS, military, or government employee. Proof: video showing the suspect assaulting the official.
+
+2. ASSAULT WITH A WEAPON
+- Assault with a Weapon on a Civilian — 4 stars. Discharging a firearm at a civilian. Proof: video showing the attacker, the attacked citizen, and the weapon.
+- Assault with a Weapon on a Government Official — 6 stars. Opening fire on government officials or law-enforcement personnel. Proof: video clearly showing the suspect shooting an on-duty official.
+
+3. DISRUPTIVE BEHAVIOR
+- Damage to Personal Effects — 2 stars. Intentionally destroying or damaging a citizen's personal property. Proof: video showing the active destruction.
+- Insults — 3 stars. Direct verbal abuse, vulgarity, or harassment directed at citizens or officials in RP chat. Proof: unedited RP-chat screenshots or clear audio/video capturing the explicit insults/harassment.
+- Damage to Public Property / Vandalism — 4 stars. Destroying or damaging government officials' duty cars. Proof: video showing the deliberate attack or damage to state vehicles.
+
+4. WEAPON
+- Open Carry Without a Gun License — 3 stars. Publicly holding firearms without a valid weapons permit/license. Proof: video showing the suspect holding the firearm plus a license check proving no valid permit.
+- Illegal Sale of Firearms to a Citizen — 5 stars. Trafficking, selling, or trading guns or ammunition to citizens/persons without a weapons license. Proof: chat screenshots showing the trade agreement or video recording the exchange.
+- Stealing Materials to Produce Weapons — 6 stars. Theft of materials. Proof: video showing the suspect actively looting materials or carrying stolen material supplies (generally found on OCG).
+
+5. BRIBE
+- Attempting to Bribe a Government Official — 3 stars. Offering cash, items, or favors to an officer/agent in exchange for ignoring a crime, dropping charges, or escaping arrest. Proof: unedited chat screenshots showing the offer/solicitation or video capturing the offer in real time.
+
+6. PROHIBITED SUBSTANCES
+- Storage and/or Transportation of Prohibited Substances — 4 stars. Holding or storing illegal drugs (premium flour / Lipton tea) or contraband in personal inventory. Proof: search permission, search RP process, and inventory screenshots or video documenting all search steps.
+- Sale, Distribution, Acquisition of Prohibited Substances — 5 stars. Dealing, buying, or distributing illegal substances/contraband. Proof: chat logs confirming sales agreements or video catching a hand-to-hand deal in progress (DEA operations).
+
+7. VEHICLES
+- Vehicle Theft — 3 stars. Lockpicking (OCG) or forcibly stealing a vehicle belonging to another citizen or the State. Proof: stolen-vehicle alert screenshot or video showing the suspect stealing and driving away in a vehicle that is not theirs.
+
+8. DISOBEYING
+- Disobeying a Police / SIS Officer — 3 stars. Refusing lawful, direct orders during an operation/traffic stop, refusing to stop interfering, or refusing to leave a restricted area occupied by State departments when the citizen/OCG has no reason or permission to be there. Proof: video showing clear verbal demands and explicit refusal/non-compliance for at least 2 minutes.
+- Attempting to Flee a Crime Scene or While Under Arrest — 4 stars. Running away or speeding off while being detained, questioned, or arrested. Proof: continuous video showing the officer initiating pursuit/arrest procedures and the suspect fleeing or escaping while being the only person present at the crime scene.
+
+9. COMPLICITY
+- Withholding Information Relevant to the Investigation — 3 stars. Intentionally hiding evidence, lying during interrogation, or protecting wanted fugitives from State agents. Proof: interrogation screenshots/video showing knowingly false statements or concealment of critical case details.
+
+10. ENTERING
+- Trespassing on Private Property — 2 stars. Entering a private residence without the owner's explicit permission. Proof: video showing the suspect inside marked private grounds despite warnings to leave; at least 2 minutes if witnessed or when the agent responds to an emergency call at a residential area.
+- Entering Territory Protected by Authorities — 3 stars. Entering State departments or restricted facilities without permission/access. Proof: video showing the suspect crossing security barriers or entering restricted government facilities, with agents/officers warning them to leave and giving them a chance; minimum 2 minutes of recording.
+- Breaking Into a Closed Military Base — 6 stars. Unauthorized entry into high-security military zones, perimeter fences, or restricted airfields. Proof: video confirming unauthorized presence inside military-base boundaries (generally handled by military soldiers).
+
+11. KIDNAPPING
+- Attempted Kidnapping of a Government Official / Civilian — 4 stars. Attempting to kidnap or move someone against their will after tying them with a rope. Proof: video showing rope use or threats to tie up and kidnap.
+- Kidnapping of a Government Official / Civilian — 5 stars. Successfully abducting, tying up, and holding someone hostage for ransom. Proof: video showing the bound victim in the suspect's custody, or hostage-negotiation screenshots; OCG members must not wear masks concealing their faces.
+
+12. TERRORIST ATTACK
+- Planning a Terrorist Attack — 5 stars. Coordinating mass attacks, organizing attacks on State departments/residential areas, or recruiting for armed attacks. Proof: intercepted-chat screenshots, interrogation confirming plot details, or video capturing all investigation steps.
+- Executing a Terrorist Attack — 6 stars. Launching a coordinated armed assault on State departments, public events, or residential areas. Proof: video capturing coordinated mass gunfire or multiple masked individuals attacking State departments or citizens in a residential area.
+
+13. PROTESTS
+- Participating in Unauthorized Protests — 5 stars. Joining an illegal public gathering/demonstration that disrupts a public event or smooth State-department operations. Proof: video showing active participation in an unsanctioned crowd and refusal to leave after warnings; minimum 2 minutes of warnings and interaction.
+- Armed Violence and Incitement to Violence During Protests — 6 stars. Carrying weapons, inciting a crowd to riot, or attacking during public events. Proof: video showing calls to violence or opening fire during a protest.
+- Organizing Illegal Protests — 6 stars. Leading, rallying, or publicly coordinating a riot, raid, or protest inside/outside a State-department building. Proof: chat-announcement screenshots or video showing the individual organizing the unauthorized gathering.
+
+IMPORTANT BOLO EVIDENCE RULE
+Never issue a BOLO based on vague suspicion, personal grudges, or an emotional reaction to attitude that is not a specific offence listed above. Always record evidence and make sure the BOLO corresponds to the offence shown.
+Manual credited to: Stevan.
 
 SIS ROLEPLAY (RP) PROCESSES
 Use the exact Event/Action sequence below. The listed trigger lines are the points at which the corresponding in-game action is considered completed.

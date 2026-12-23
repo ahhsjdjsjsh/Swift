@@ -45,6 +45,10 @@ class ConversationHistoryRepository(context: Context) {
 
     fun saveGovernment(turns: List<SavedTurn>) = saveTurns("government_turns", turns)
 
+    fun loadSIS(): List<SavedTurn> = loadTurns("sis_turns")
+
+    fun saveSIS(turns: List<SavedTurn>) = saveTurns("sis_turns", turns)
+
     private fun loadTurns(key: String): List<SavedTurn> = runCatching {
         val array = JSONArray(prefs.getString(key, "[]"))
         (0 until array.length()).mapNotNull { i ->

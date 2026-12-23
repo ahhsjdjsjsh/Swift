@@ -349,9 +349,11 @@ fun SwiftAskScreen(
                                 isSpeaking = uiState.speakingItemId == exchange.id,
                                 onToggleSpeak = { viewModel.toggleSpeakExchange(exchange) },
                                 onCopyAnswer = {
-                                    copyToClipboard(context, exchange.answerText)
+                                    val copied = copyToClipboard(context, exchange.answerText)
                                     scope.launch {
-                                        snackbarHostState.showSnackbar(copiedMessage)
+                                        snackbarHostState.showSnackbar(
+                                            if (copied) copiedMessage else "Could not copy answer. Please try again."
+                                        )
                                     }
                                 },
                                 onRetry = { viewModel.retryExchange(exchange) },
@@ -811,7 +813,15 @@ private fun WelcomeSonicStage(
     }
 }
 
-private fun copyToClipboard(context: Context, text: String) {
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-    clipboard?.setPrimaryClip(ClipData.newPlainText("SwiftAsk Answer", text))
+private fun copyToClipboard(context: Context, text: String): Boolean {
+    if (text.isBlank()) return false
+
+    return try {
+        val clipboard = ContextCompat.getSystemService(context, ClipboardManager::class.java)
+            ?: return false
+        clipboard.setPrimaryClip(ClipData.newPlainText("SwiftAsk Answer", text))
+        true
+    } catch (_: Exception) {
+        false
+    }
 }

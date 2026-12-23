@@ -278,11 +278,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         if (activeConversationId == id) newConversation()
     }
 
+    fun deleteExchange(id: String) {
+        activeGenerationJob?.cancel()
+        speechOutputManager.stop()
+        val remaining = _uiState.value.exchanges.filterNot { it.id == id }
+        conversationHistory.clear()
+        remaining.filter { it.status is AnswerStatus.Completed && it.answerText.isNotBlank() }.forEach { exchange ->
+            conversationHistory.add(content("user") { text(exchange.question) })
+            conversationHistory.add(content("model") { text(exchange.answerText) })
+        }
+        _uiState.update { it.copy(exchanges = remaining) }
+        persistCurrentConversation()
+    }
+
     private fun persistCurrentConversation() {
         val turns = _uiState.value.exchanges
             .filter { it.status is AnswerStatus.Completed && it.answerText.isNotBlank() }
             .map { SavedTurn(it.question, it.answerText) }
-        if (turns.isEmpty()) return
         if (activeTopicId == "police_department") {
             historyRepository.savePoliceDepartment(turns)
             return
@@ -305,6 +317,12 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         }
         if (activeTopicId == "admin") {
             historyRepository.saveAdmin(turns)
+            return
+        }
+        if (turns.isEmpty()) {
+            val updated = _uiState.value.savedConversations.filterNot { it.id == activeConversationId }
+            historyRepository.save(updated)
+            _uiState.update { it.copy(savedConversations = updated) }
             return
         }
         val title = turns.first().question.take(48)
@@ -393,7 +411,11 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         speechOutputManager.stop()
         voiceCaptureManager.cancel()
         conversationHistory.clear()
-        newConversation()
+        _uiState.update { it.copy(exchanges = emptyList(), draftText = "") }
+        persistCurrentConversation()
+        if (activeTopicId == null) {
+            newConversation()
+        }
     }
 
     fun submitQuestion(question: String, source: InputSource) {

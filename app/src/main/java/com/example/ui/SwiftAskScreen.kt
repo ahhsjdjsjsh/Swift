@@ -141,14 +141,12 @@ fun SwiftAskScreen(
         }
     }
 
-    val bgColor = MaterialTheme.colorScheme.background
-    val primaryGlow = MaterialTheme.colorScheme.primary
-    val secondaryGlow = MaterialTheme.colorScheme.secondary
-
-    ModalNavigationDrawer(
+     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet {
+            ModalDrawerSheet(
+                drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
+            ) {
                 Text("SwiftAsk", style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp))
                 NavigationDrawerItem(
@@ -236,30 +234,28 @@ fun SwiftAskScreen(
             }
         }
     ) {
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .drawBehind {
-                drawRect(color = bgColor)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(primaryGlow.copy(alpha = 0.10f), Color.Transparent),
-                        center = Offset(size.width * 0.85f, size.height * 0.08f),
-                        radius = size.width * 0.85f
-                    ),
-                    radius = size.width * 0.85f,
-                    center = Offset(size.width * 0.85f, size.height * 0.08f)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Image(
+            painter = painterResource(id = R.drawable.img_sonic_stage_1797335330147),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xD9080714),
+                            Color(0xA6080714),
+                            Color(0xE6080714)
+                        )
+                    )
                 )
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(secondaryGlow.copy(alpha = 0.06f), Color.Transparent),
-                        center = Offset(size.width * 0.1f, size.height * 0.78f),
-                        radius = size.width * 0.7f
-                    ),
-                    radius = size.width * 0.7f,
-                    center = Offset(size.width * 0.1f, size.height * 0.78f)
-                )
-            },
+        )
+        Scaffold(
+        modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -366,6 +362,7 @@ fun SwiftAskScreen(
                 }
             }
         }
+    }
     }
     }
     if (exchangeToDelete != null) {

@@ -402,6 +402,23 @@ class SwiftAskViewModel(application: Application) : AndroidViewModel(application
         submitQuestion(question = prompt, source = InputSource.TYPED)
     }
 
+    fun stopGeneration() {
+        val hasActive = _uiState.value.exchanges.any {
+            it.status is AnswerStatus.Thinking || it.status is AnswerStatus.Streaming
+        }
+        if (!hasActive) return
+        activeGenerationJob?.cancel()
+        activeGenerationJob = null
+        speechOutputManager.stop()
+        _uiState.update { state ->
+            state.copy(exchanges = state.exchanges.map { exchange ->
+                if (exchange.status is AnswerStatus.Thinking || exchange.status is AnswerStatus.Streaming) {
+                    exchange.copy(status = AnswerStatus.Error("Response stopped. Tap Retry to continue."))
+                } else exchange
+            })
+        }
+    }
+
     fun retryExchange(exchange: QaExchange) {
         submitQuestion(question = exchange.question, source = exchange.inputSource)
     }

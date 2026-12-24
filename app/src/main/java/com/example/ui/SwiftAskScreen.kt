@@ -141,12 +141,14 @@ fun SwiftAskScreen(
         }
     }
 
-     ModalNavigationDrawer(
+    val bgColor = MaterialTheme.colorScheme.background
+    val primaryGlow = MaterialTheme.colorScheme.primary
+    val secondaryGlow = MaterialTheme.colorScheme.secondary
+
+    ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f)
-            ) {
+            ModalDrawerSheet {
                 Text("SwiftAsk", style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp))
                 NavigationDrawerItem(
@@ -234,28 +236,30 @@ fun SwiftAskScreen(
             }
         }
     ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(id = R.drawable.swiftask_background),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xD9080714),
-                            Color(0xA6080714),
-                            Color(0xE6080714)
-                        )
-                    )
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize()
+            .drawBehind {
+                drawRect(color = bgColor)
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(primaryGlow.copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(size.width * 0.85f, size.height * 0.08f),
+                        radius = size.width * 0.85f
+                    ),
+                    radius = size.width * 0.85f,
+                    center = Offset(size.width * 0.85f, size.height * 0.08f)
                 )
-        )
-        Scaffold(
-        modifier = Modifier.fillMaxSize(),
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(secondaryGlow.copy(alpha = 0.06f), Color.Transparent),
+                        center = Offset(size.width * 0.1f, size.height * 0.78f),
+                        radius = size.width * 0.7f
+                    ),
+                    radius = size.width * 0.7f,
+                    center = Offset(size.width * 0.1f, size.height * 0.78f)
+                )
+            },
         containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -349,11 +353,9 @@ fun SwiftAskScreen(
                                 isSpeaking = uiState.speakingItemId == exchange.id,
                                 onToggleSpeak = { viewModel.toggleSpeakExchange(exchange) },
                                 onCopyAnswer = {
-                                    val copied = copyToClipboard(context, exchange.answerText)
+                                    copyToClipboard(context, exchange.answerText)
                                     scope.launch {
-                                        snackbarHostState.showSnackbar(
-                                            if (copied) copiedMessage else "Could not copy answer. Please try again."
-                                        )
+                                        snackbarHostState.showSnackbar(copiedMessage)
                                     }
                                 },
                                 onRetry = { viewModel.retryExchange(exchange) },
@@ -364,7 +366,6 @@ fun SwiftAskScreen(
                 }
             }
         }
-    }
     }
     }
     if (exchangeToDelete != null) {
@@ -696,7 +697,7 @@ private fun WelcomeSonicStage(
                     )
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.swiftask_background),
+                    painter = painterResource(id = R.drawable.img_sonic_stage_1797335330147),
                     contentDescription = stringResource(R.string.hero_art_cd),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -813,15 +814,7 @@ private fun WelcomeSonicStage(
     }
 }
 
-private fun copyToClipboard(context: Context, text: String): Boolean {
-    if (text.isBlank()) return false
-
-    return try {
-        val clipboard = ContextCompat.getSystemService(context, ClipboardManager::class.java)
-            ?: return false
-        clipboard.setPrimaryClip(ClipData.newPlainText("SwiftAsk Answer", text))
-        true
-    } catch (_: Exception) {
-        false
-    }
+private fun copyToClipboard(context: Context, text: String) {
+    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    clipboard?.setPrimaryClip(ClipData.newPlainText("SwiftAsk Answer", text))
 }

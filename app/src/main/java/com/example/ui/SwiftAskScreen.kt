@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.StopCircle
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.MicOff
@@ -269,6 +270,8 @@ fun SwiftAskScreen(
                 autoSpeakEnabled = uiState.autoSpeakEnabled,
                 averageSeconds = uiState.averageResponseSeconds,
                 hasExchanges = uiState.exchanges.isNotEmpty(),
+                isGenerating = uiState.isGenerating,
+                onStopGeneration = viewModel::stopGeneration,
                 onToggleSpeedMode = viewModel::toggleSpeedMode,
                 onToggleAutoSpeak = viewModel::toggleAutoSpeak,
                 onClearSession = { confirmDeleteActive = true },
@@ -431,6 +434,8 @@ private fun SwiftAskTopBar(
     autoSpeakEnabled: Boolean,
     averageSeconds: Float?,
     hasExchanges: Boolean,
+    isGenerating: Boolean,
+    onStopGeneration: () -> Unit,
     onToggleSpeedMode: () -> Unit,
     onToggleAutoSpeak: () -> Unit,
     onClearSession: () -> Unit,
@@ -498,6 +503,18 @@ private fun SwiftAskTopBar(
             }
             IconButton(onClick = onNewConversation, modifier = Modifier.size(40.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = "New conversation")
+            }
+            if (isGenerating) {
+                IconButton(
+                    onClick = onStopGeneration,
+                    modifier = Modifier.size(40.dp).testTag("stop_generation_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.StopCircle,
+                        contentDescription = "Stop generating answer",
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
             }
             val isTurbo = speedMode == SpeedMode.TURBO_3S
             Surface(

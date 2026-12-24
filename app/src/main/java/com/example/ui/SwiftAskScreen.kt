@@ -236,7 +236,7 @@ fun SwiftAskScreen(
     ) {
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.img_sonic_stage_1797335330147),
+            painter = painterResource(id = R.drawable.swiftask_background),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
@@ -696,7 +696,7 @@ private fun WelcomeSonicStage(
                     )
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_sonic_stage_1797335330147),
+                    painter = painterResource(id = R.drawable.swiftask_background),
                     contentDescription = stringResource(R.string.hero_art_cd),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()

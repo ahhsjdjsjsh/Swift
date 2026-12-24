@@ -20,39 +20,45 @@ class SpeechOutputManager(context: Context) {
     val speakingItemId: StateFlow<String?> = _speakingItemId.asStateFlow()
 
     init {
-        tts = TextToSpeech(context.applicationContext) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val result = tts?.setLanguage(Locale.getDefault())
-                isReady = result != TextToSpeech.LANG_MISSING_DATA &&
-                    result != TextToSpeech.LANG_NOT_SUPPORTED
-                tts?.setSpeechRate(1.06f)
-                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {
-                        _speakingItemId.value = utteranceId
-                    }
+        try {
+            tts = TextToSpeech(context.applicationContext) { status ->
+                if (status == TextToSpeech.SUCCESS) {
+                    try {
+                        val result = tts?.setLanguage(Locale.getDefault())
+                        isReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                            result != TextToSpeech.LANG_NOT_SUPPORTED
+                        tts?.setSpeechRate(1.06f)
+                        tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                            override fun onStart(utteranceId: String?) {
+                                _speakingItemId.value = utteranceId
+                            }
 
-                    override fun onDone(utteranceId: String?) {
-                        if (_speakingItemId.value == utteranceId) {
-                            _speakingItemId.value = null
-                        }
-                    }
+                            override fun onDone(utteranceId: String?) {
+                                if (_speakingItemId.value == utteranceId) _speakingItemId.value = null
+                            }
 
-                    @Deprecated("Deprecated in Java")
-                    override fun onError(utteranceId: String?) {
-                        if (_speakingItemId.value == utteranceId) {
-                            _speakingItemId.value = null
-                        }
-                    }
+                            @Deprecated("Deprecated in Java")
+                            override fun onError(utteranceId: String?) {
+                                if (_speakingItemId.value == utteranceId) _speakingItemId.value = null
+                            }
 
-                    override fun onError(utteranceId: String?, errorCode: Int) {
-                        if (_speakingItemId.value == utteranceId) {
-                            _speakingItemId.value = null
-                        }
+                            override fun onError(utteranceId: String?, errorCode: Int) {
+                                if (_speakingItemId.value == utteranceId) _speakingItemId.value = null
+                            }
+                        })
+                    } catch (e: Exception) {
+                        isReady = false
+                        Log.w(TAG, "TextToSpeech setup failed; text chat remains available", e)
                     }
-                })
-            } else {
-                Log.w(TAG, "TextToSpeech init failed with status=$status")
+                } else {
+                    isReady = false
+                    Log.w(TAG, "TextToSpeech init failed with status=$status")
+                }
             }
+        } catch (e: Exception) {
+            isReady = false
+            tts = null
+            Log.w(TAG, "TextToSpeech is unavailable; text chat remains available", e)
         }
     }
 

@@ -35,7 +35,9 @@ class VoiceCaptureManager(
     private var isStoppingManually: Boolean = false
 
     val isAvailable: Boolean
-        get() = SpeechRecognizer.isRecognitionAvailable(context)
+        get() = runCatching { SpeechRecognizer.isRecognitionAvailable(context) }
+            .onFailure { Log.e(TAG, "Speech recognition availability check failed", it) }
+            .getOrDefault(false)
 
     private val _voiceState = MutableStateFlow<VoiceState>(VoiceState.Idle)
     val voiceState: StateFlow<VoiceState> = _voiceState.asStateFlow()

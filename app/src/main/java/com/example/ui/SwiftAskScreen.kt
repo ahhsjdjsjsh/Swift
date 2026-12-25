@@ -46,6 +46,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.NavigationDrawerItem
@@ -87,6 +89,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.R
+import com.example.BuildConfig
 import com.example.ai.SpeedMode
 import com.example.ui.components.InputCommandDock
 import com.example.ui.components.ListeningOverlayCard
@@ -110,6 +113,8 @@ fun SwiftAskScreen(
     var exchangeToDelete by remember { mutableStateOf<String?>(null) }
     var conversationToDelete by remember { mutableStateOf<String?>(null) }
     var confirmDeleteActive by remember { mutableStateOf(false) }
+    var phoneDebugToken by remember { mutableStateOf("") }
+    var debugTokenMessage by remember { mutableStateOf("Tap Find token to read the Firebase debug-provider log.") }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -421,6 +426,59 @@ fun SwiftAskScreen(
                     Text("Voice answers: " + if (uiState.autoSpeakEnabled) "On" else "Off")
                     TextButton(onClick = viewModel::toggleAutoSpeak) { Text("Toggle voice answers") }
                     Text("Your conversation history is saved on this device.")
+                    if (BuildConfig.DEBUG) {
+                        HorizontalDivider()
+                        Text("Phone Debug Token", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Find the Firebase App Check debug secret generated on this phone. Register it in Firebase Console > App Check > Manage debug tokens.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        OutlinedTextField(
+                            value = phoneDebugToken,
+                            onValueChange = { phoneDebugToken = it },
+                            modifier = Modifier.fillMaxWidth().testTag("phone_debug_token_field"),
+                            label = { Text("Firebase debug token") },
+                            placeholder = { Text("Token will appear here") },
+                            singleLine = true,
+                            readOnly = true
+                        )
+                        Text(debugTokenMessage, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                val output = runCatching {
+                                    val process = ProcessBuilder(
+                                        "logcat", "-d", "-t", "500", "-s", "DebugAppCheckProvider:D"
+                                    ).redirectErrorStream(true).start()
+                                    val logs = process.inputStream.bufferedReader().use { it.readText() }
+                                    process.waitFor()
+                                    logs
+                                }.getOrElse { "" }
+                                val found = Regex("(?i)(?:debug secret|debug token)[^\\n]*?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})")
+                                    .find(output)?.groupValues?.get(1)
+                                if (found != null) {
+                                    phoneDebugToken = found
+                                    debugTokenMessage = "Token found on this phone."
+                                } else {
+                                    debugTokenMessage = "Token not found in readable logs. This Android version may block app access to Logcat; use Android Studio Logcat or paste a token created in Firebase Console."
+                                }
+                            }, modifier = Modifier.weight(1f)) { Text("Find token") }
+                            Button(
+                                onClick = {
+                                    if (phoneDebugToken.isNotBlank()) {
+                                        copyToClipboard(context, phoneDebugToken)
+                                        debugTokenMessage = "Debug token copied."
+                                    }
+                                },
+                                enabled = phoneDebugToken.isNotBlank(),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("Copy token") }
+                        }
+                    } else {
+                        Text("Phone Debug Token is available only in debug builds.",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             },
             confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Done") } }

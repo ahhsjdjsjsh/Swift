@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // STEP 1: Configure Firebase App Check with launch intent before any UI or Firebase calls
-        configureAppCheck(this, intent)
+        configureAppCheck(this)
 
         // STEP 2: Enable edge-to-edge with dark system bar styling matching our deep carbon canvas
         enableEdgeToEdge(
